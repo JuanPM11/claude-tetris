@@ -62,8 +62,22 @@ const menuControlsBtn = document.getElementById('menu-controls');
 const menuControlsBackBtn = document.getElementById('menu-controls-back');
 const startLevelSelect = document.getElementById('menu-start-level');
 
+const startOverlay = document.getElementById('start-overlay');
+const startBtn = document.getElementById('start-btn');
+const startRecordsTable = document.getElementById('start-records');
+const gameoverRecordsTable = document.getElementById('gameover-records');
+const nameEntry = document.getElementById('name-entry');
+const nameInput = document.getElementById('name-input');
+const saveScoreBtn = document.getElementById('save-score-btn');
+const resetRecordsBtnStart = document.getElementById('reset-records-btn-start');
+const resetRecordsBtnOverlay = document.getElementById('reset-records-btn-overlay');
+
+const HIGHSCORES_KEY = 'tetris.highscores';
+const MAX_SCORES = 5;
+
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let startLevel = 1;
+let combo, bestCombo, scoreSaved;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -131,7 +145,11 @@ function clearLines() {
     score += (LINE_SCORES[cleared] || 0) * level;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    combo++;
+    if (combo > bestCombo) bestCombo = combo;
     updateHUD();
+  } else {
+    combo = 0;
   }
 }
 
@@ -337,11 +355,92 @@ function drawNext() {
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
 }
 
+// ---- Récords (localStorage) ----
+function loadHighscores() {
+  try {
+    const raw = localStorage.getItem(HIGHSCORES_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data)) return [];
+    return data.filter(e => e && typeof e.score === 'number');
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveHighscores(scores) {
+  try {
+    localStorage.setItem(HIGHSCORES_KEY, JSON.stringify(scores));
+  } catch (e) {
+    /* almacenamiento no disponible */
+  }
+}
+
+function qualifiesForTop(value) {
+  if (value <= 0) return false;
+  const scores = loadHighscores();
+  if (scores.length < MAX_SCORES) return true;
+  return value > scores[scores.length - 1].score;
+}
+
+function addHighscore(entry) {
+  const scores = loadHighscores();
+  scores.push(entry);
+  scores.sort((a, b) => b.score - a.score);
+  const trimmed = scores.slice(0, MAX_SCORES);
+  saveHighscores(trimmed);
+  return trimmed;
+}
+
+function renderRecords(table, highlightEntry) {
+  const scores = loadHighscores();
+  if (scores.length === 0) {
+    table.innerHTML = '<tr><td class="empty" colspan="5">Sin récords todavía</td></tr>';
+    return;
+  }
+  let html = '<tr><th>#</th><th>Nombre</th><th>Puntos</th><th>Combo</th><th>Líneas</th></tr>';
+  scores.forEach((e, i) => {
+    const isHL = highlightEntry && e.date === highlightEntry.date &&
+      e.score === highlightEntry.score;
+    const name = String(e.name || '—')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    html += `<tr class="${isHL ? 'highlight' : ''}">` +
+      `<td>${i + 1}</td>` +
+      `<td>${name}</td>` +
+      `<td>${(e.score || 0).toLocaleString()}</td>` +
+      `<td>${e.combo || 0}</td>` +
+      `<td>${e.lines || 0}</td>` +
+      '</tr>';
+  });
+  table.innerHTML = html;
+}
+
+function resetHighscores() {
+  if (!confirm('¿Seguro que quieres borrar todos los récords?')) return;
+  saveHighscores([]);
+  renderRecords(startRecordsTable);
+  renderRecords(gameoverRecordsTable);
+}
+
 function endGame() {
   gameOver = true;
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
-  overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  overlayScore.textContent =
+    `Puntuación: ${score.toLocaleString()} · Mejor combo: ${bestCombo} · Líneas: ${lines}`;
+  scoreSaved = false;
+
+  if (qualifiesForTop(score)) {
+    nameEntry.classList.remove('hidden');
+    nameInput.value = '';
+    renderRecords(gameoverRecordsTable);
+    setTimeout(() => nameInput.focus(), 50);
+  } else {
+    nameEntry.classList.add('hidden');
+    renderRecords(gameoverRecordsTable);
+  }
   overlay.classList.remove('hidden');
 }
 
@@ -363,6 +462,17 @@ function closePauseMenu() {
   lastTime = performance.now();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
+}
+
+function saveCurrentScore() {
+  if (scoreSaved) return;
+  const name = (nameInput.value || '').trim() || 'Anónimo';
+  const entry = { name, score, combo: bestCombo, lines, date: Date.now() };
+  addHighscore(entry);
+  scoreSaved = true;
+  nameEntry.classList.add('hidden');
+  renderRecords(gameoverRecordsTable, entry);
+  renderRecords(startRecordsTable);
 }
 
 function togglePause() {
@@ -397,6 +507,9 @@ function init() {
   level = startLevel;
   paused = false;
   gameOver = false;
+  combo = 0;
+  bestCombo = 0;
+  scoreSaved = false;
   dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
@@ -406,6 +519,8 @@ function init() {
   overlay.classList.add('hidden');
   pauseMenu.classList.add('hidden');
   showMenuView('main');
+  startOverlay.classList.add('hidden');
+  nameEntry.classList.add('hidden');
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -436,6 +551,14 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+startBtn.addEventListener('click', init);
+saveScoreBtn.addEventListener('click', saveCurrentScore);
+nameInput.addEventListener('keydown', e => {
+  if (e.code === 'Enter') { e.preventDefault(); saveCurrentScore(); }
+  e.stopPropagation();
+});
+resetRecordsBtnStart.addEventListener('click', resetHighscores);
+resetRecordsBtnOverlay.addEventListener('click', resetHighscores);
 
 // ---- Menú de pausa ----
 menuResumeBtn.addEventListener('click', closePauseMenu);
@@ -464,4 +587,7 @@ try { savedSkin = localStorage.getItem(SKIN_KEY) || 'retro'; } catch (e) { /* ig
 skinSelect.addEventListener('change', () => applySkin(skinSelect.value));
 applySkin(savedSkin);
 
-init();
+// ---- Arranque: mostrar pantalla de inicio con récords (sin auto-start) ----
+gameOver = true; // evita entradas de teclado antes de empezar
+renderRecords(startRecordsTable);
+startOverlay.classList.remove('hidden');
