@@ -72,6 +72,46 @@
         <button id="restart-btn">Reiniciar</button>
       </div>
     </div>
+
+    <div id="pause-menu" class="overlay hidden">
+      <div class="overlay-box menu-box">
+        <p class="menu-title">PAUSA</p>
+
+        <div id="menu-main" class="menu-view">
+          <button class="menu-btn" id="menu-resume">Reanudar</button>
+          <button class="menu-btn" id="menu-restart">Reiniciar</button>
+          <button class="menu-btn" id="menu-controls">Ver controles</button>
+
+          <div class="menu-section">
+            <span class="label">NIVEL INICIAL</span>
+            <select id="menu-start-level">
+              <option value="1">Nivel 1</option>
+              <option value="2">Nivel 2</option>
+              <option value="3">Nivel 3</option>
+              <option value="4">Nivel 4</option>
+              <option value="5">Nivel 5</option>
+              <option value="6">Nivel 6</option>
+              <option value="7">Nivel 7</option>
+              <option value="8">Nivel 8</option>
+              <option value="9">Nivel 9</option>
+              <option value="10">Nivel 10</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="menu-controls-view" class="menu-view hidden">
+          <span class="label">CONTROLES</span>
+          <ul class="menu-controls-list">
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd> / <kbd>X</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+          </ul>
+          <button class="menu-btn" id="menu-controls-back">Volver</button>
+        </div>
+      </div>
+    </div>
     </div>
   </div>
 
