@@ -23,6 +23,14 @@ body.dark {
   --grid: #22222e;
 }
 
+/* ---- Skins (ortogonal al tema claro/oscuro) ---- */
+body.skin-neon {
+  --board-bg: #05050a;
+  --board-border: #1b1b3a;
+  --board-shadow: rgba(0, 234, 255, 0.35);
+  --grid: #15152a;
+}
+
 body.light {
   --bg: #eef1f8;
   --text: #2a2a3a;
@@ -63,6 +71,33 @@ body {
   justify-content: space-between;
   width: 300px;
   margin-bottom: 16px;
+}
+
+.topbar-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.skin-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--label);
+  letter-spacing: 1px;
+}
+
+.skin-toggle select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .title {
