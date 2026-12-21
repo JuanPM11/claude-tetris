@@ -9,7 +9,10 @@
 <body>
   <div class="wrapper">
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
+      <div class="board-column">
+        <h1 class="title">TETRIS</h1>
+        <canvas id="board" width="300" height="600"></canvas>
+      </div>
 
       <aside class="panel">
         <div class="panel-section">
@@ -28,6 +31,14 @@
         <div class="panel-section">
           <span class="label">NEXT</span>
           <canvas id="next-canvas" width="120" height="120"></canvas>
+        </div>
+
+        <div class="panel-section">
+          <span class="label">TEMA</span>
+          <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Modo claro">
+            <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+            <span id="theme-toggle-text">Modo oscuro</span>
+          </button>
         </div>
 
         <div class="panel-section controls">
