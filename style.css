@@ -150,3 +150,16 @@ kbd {
 #restart-btn:hover {
   background: #9bbdff;
 }
+
+/* ---- Título ---- */
+.title {
+  text-align: center;
+  margin-bottom: 16px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  padding-left: 12px;
+  color: #7aa2f7;
+  text-shadow: 0 0 12px rgba(122, 162, 247, 0.5), 0 0 30px rgba(122, 162, 247, 0.25);
+}
